@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  PHASE 5 - maven-surefire-plugin vs maven-failsafe-plugin
+  ============================================================================
+  THE single most important testing concept in real Maven projects.
+
+    surefire  -> runs UNIT tests        in the `test` phase           (fast, isolated)
+    failsafe  -> runs INTEGRATION tests in the `integration-test` phase (slow, real I/O)
+
+  Why two plugins? So a slow/flaky integration test does NOT block a quick `mvn package`,
+  yet still fails the build during `mvn verify`. boost-system-test uses EXACTLY this split:
+  surefire is told to skip, and failsafe runs the Cucumber integration tests.
+
+  Convention that drives it:
+    *Test  / Test* / *Tests   -> picked up by surefire (unit)
+    *IT    / IT*   / *ITCase   -> picked up by failsafe (integration)
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>phase5-integration-tests</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.3</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+              surefire: UNIT tests. Runs in the `test` phase. Picks up *Test by convention.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+
+            <!--
+              failsafe: INTEGRATION tests. It binds TWO goals:
+                integration-test : runs the *IT tests
+                verify           : checks their results and FAILS the build if any failed
+              The split exists so that even if an IT fails, a "post-integration-test"
+              teardown phase can still run before the build is failed at `verify`.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>3.2.5</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      The <parent> link. A child INHERITS the parent's properties, dependencyManagement,
+      pluginManagement, etc. Note: the child does NOT repeat groupId/version - it inherits
+      them from the parent (so all modules share one version).
+    -->
+    <parent>
+        <groupId>com.example</groupId>
+        <artifactId>phase3-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>pizza-model</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <!--
+          NOTICE: no <version> here. The version comes from the Jackson BOM that the
+          PARENT imported in <dependencyManagement>. Try adding a wrong version to see
+          managed versions win only if you DON'T specify one.
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+    </dependencies>
+</project>
+

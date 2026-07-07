@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  PHASE 2 - maven-shade-plugin (BUILD AN EXECUTABLE "UBER" JAR)
+  ============================================================================
+  Problem: a plain `mvn package` jar contains ONLY your classes. If you run it with
+  `java -jar`, it fails because (a) it has no "main class" in its manifest and
+  (b) it does not contain your dependencies.
+
+  The shade plugin solves both: it builds a single "uber-jar" (a.k.a. "fat jar")
+  that bundles your classes PLUS all dependencies, and writes the Main-Class manifest.
+
+  This is exactly what systemtest-runner does in boost-system-test to produce
+  systemtest-runner.jar.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>phase2-executable-jar</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!--
+          A real (compile-scope) dependency, so we can SEE that the uber-jar bundles it.
+          Apache Commons Lang gives us StringUtils. Because it is compile scope, it must
+          end up inside the runnable jar.
+        -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>3.14.0</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <!--
+                          Bind the `shade` goal to the `package` phase, so the uber-jar
+                          is built whenever you run `mvn package`.
+                        -->
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <!--
+                              A "transformer" post-processes the merged jar. The Manifest
+                              transformer writes the Main-Class entry so `java -jar` knows
+                              where to start.
+                            -->
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>com.example.pizza.PizzaApp</mainClass>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

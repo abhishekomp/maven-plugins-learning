@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  PHASE 7 - CI-FRIENDLY VERSIONS (${revision}) + flatten-maven-plugin
+  ============================================================================
+  Problem: in a 90-module project you do NOT want to edit the <version> in 90 poms for
+  every release. Maven "CI-Friendly Versions" let you set the version ONCE via a property
+  (${revision}) that every module reuses - or even override it from the command line:
+        mvn install -Drevision=2.5.0
+
+  Catch: a published pom must not contain a literal "${revision}" (other projects could not
+  resolve it). So flatten-maven-plugin rewrites each pom at build time into a clean
+  ".flattened-pom.xml" with the real version baked in, and installs THAT.
+
+  boost-system-test uses exactly this: <version>${revision}${changelist}</version>.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>phase7-parent</artifactId>
+    <!-- The version is a PROPERTY. ${revision} (+ optional ${changelist}) is the CI-friendly form. -->
+    <version>${revision}${changelist}</version>
+    <packaging>pom</packaging>
+
+    <properties>
+        <!-- Change this ONE value (or pass -Drevision=...) to re-version the whole project. -->
+        <revision>1.0.0</revision>
+        <!-- e.g. "-SNAPSHOT" during development, empty for a release. -->
+        <changelist></changelist>
+
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <modules>
+        <module>pizza-core</module>
+        <module>pizza-extra</module>
+    </modules>
+
+    <build>
+        <plugins>
+            <!--
+              flatten-maven-plugin
+              ====================
+              flattenMode=resolveCiFriendliesOnly : resolve ONLY ${revision}/${changelist}/${sha1}
+              and leave the rest of the pom untouched. It writes .flattened-pom.xml and makes
+              Maven install/deploy THAT instead of the original (which still says ${revision}).
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.6.0</version>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten-clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

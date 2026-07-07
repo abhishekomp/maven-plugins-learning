@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  PHASE 3 - MULTI-MODULE REACTOR + PARENT POM + dependencyManagement / BOM
+  ============================================================================
+  This is the PARENT pom. It builds no code of its own (packaging=pom).
+  Its jobs:
+    1. List the child <modules> so one `mvn install` builds them all in dependency order
+       (this ordered build is called the "reactor").
+    2. Centralise versions in <dependencyManagement> so children declare deps WITHOUT versions.
+    3. Import a BOM (Bill Of Materials) to manage a whole family of versions at once.
+
+  This is the same 3-layer idea boost-system-test uses (company parent -> project root -> modules).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>phase3-parent</artifactId>
+    <version>1.0.0</version>
+    <!-- A parent/aggregator MUST be packaging "pom" - it produces no jar. -->
+    <packaging>pom</packaging>
+
+    <!--
+      THE REACTOR: the modules built together. Maven figures out the correct build ORDER
+      from their dependencies (pizza-model is built before pizza-app because app needs it).
+    -->
+    <modules>
+        <module>pizza-model</module>
+        <module>pizza-app</module>
+    </modules>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- One place to bump every related version. -->
+        <commons-lang3.version>3.14.0</commons-lang3.version>
+        <jackson.version>2.17.2</jackson.version>
+        <junit.version>5.10.3</junit.version>
+    </properties>
+
+    <!--
+      dependencyManagement ONLY declares versions/config; it does NOT add dependencies.
+      A child that wants one of these declares it WITHOUT a <version>, and inherits the
+      version from here. This keeps every module on the SAME version - no drift.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- A BOM IMPORT: pulls in Jackson's whole curated version matrix.
+                 After this, any com.fasterxml.jackson.* artifact can be used version-less. -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- A single managed dependency (not a BOM). -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>${commons-lang3.version}</version>
+            </dependency>
+
+            <!-- Manage JUnit centrally too, so test modules stay in sync. -->
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!--
+      Plugin versions can be centralised the same way via <build><pluginManagement>.
+      We keep child builds simple here and rely on defaults.
+    -->
+</project>
+

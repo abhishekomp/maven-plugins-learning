@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.example</groupId>
+        <artifactId>phase4-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>pizza-consumer</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+          DEPEND ON ANOTHER MODULE'S TEST CODE.
+          type=test-jar + classifier=tests pulls in the SECOND artifact that
+          pizza-testsupport published (its test classes), available in OUR tests.
+        -->
+        <dependency>
+            <groupId>com.example</groupId>
+            <artifactId>pizza-testsupport</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <classifier>tests</classifier>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!--
+          RESOURCE FILTERING
+          ==================
+          By default Maven copies src/main/resources verbatim. With <filtering>true</filtering>
+          it ALSO substitutes ${...} placeholders using POM properties at build time.
+          We use it to stamp the version and app name into app.properties.
+        -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+    </build>
+</project>
+

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.example</groupId>
+        <artifactId>phase4-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <!--
+      This module's job is to EXPOSE reusable TEST helpers to other modules.
+      Its helper class lives under src/test/java (not main), and we publish that test code
+      as a separate "test-jar" artifact.
+    -->
+    <artifactId>pizza-testsupport</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <!-- compile scope here (not test) so the helper that USES junit can be reused
+                 by consumers; the consumer will pull it transitively via the test-jar. -->
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+              maven-jar-plugin with the `test-jar` goal.
+              Normally a module publishes ONLY its main classes. This extra goal also
+              publishes a SECOND artifact containing the TEST classes, with the
+              classifier "tests". Other modules can then depend on it.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>test-jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

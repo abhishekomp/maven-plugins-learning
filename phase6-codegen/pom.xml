@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  PHASE 6 - CODE GENERATION (openapi-generator) + build-helper-maven-plugin
+  ============================================================================
+  Two plugins that work as a pair in code-gen modules (like systemtest-api-*-gen):
+
+    1. openapi-generator-maven-plugin : reads a spec, WRITES .java files into
+       target/generated-sources/... during the `generate-sources` phase.
+
+    2. build-helper-maven-plugin : tells Maven "ALSO compile this extra folder".
+       Generated code lives outside src/main/java, so Maven would normally ignore it.
+       build-helper's `add-source` goal registers the folder as a source root.
+
+  NOTE: openapi-generator can auto-register its output. We deliberately TURN THAT OFF
+  (addCompileSourceRoot=false) and do it ourselves with build-helper, so you can SEE
+  exactly what build-helper is for. Many other generators (Avro, protobuf, custom) do
+  NOT auto-register, so this skill is essential.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>phase6-codegen</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <jackson.version>2.17.2</jackson.version>
+        <generated.dir>${project.build.directory}/generated-sources/openapi</generated.dir>
+    </properties>
+
+    <dependencies>
+        <!-- Needed so the GENERATED model classes compile. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>2.2.22</version>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+            <version>2.1.1</version>
+        </dependency>
+        <!-- Test -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.3</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- STEP 1: generate the model .java files from the spec. -->
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>7.7.0</version>
+                <executions>
+                    <execution>
+                        <id>generate-models</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${project.basedir}/src/main/resources/pizza-api.yaml</inputSpec>
+                            <generatorName>java</generatorName>
+                            <output>${generated.dir}</output>
+                            <modelPackage>com.example.pizza.model</modelPackage>
+                            <generateApis>false</generateApis>
+                            <generateSupportingFiles>false</generateSupportingFiles>
+                            <!-- We turn OFF the auto-registration so build-helper can do it. -->
+                            <addCompileSourceRoot>false</addCompileSourceRoot>
+                            <configOptions>
+                                <library>resttemplate</library>
+                                <serializationLibrary>jackson</serializationLibrary>
+                                <useJakartaEe>true</useJakartaEe>
+                                <openApiNullable>false</openApiNullable>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- STEP 2: register the generated folder as a compile source root. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <id>add-generated-sources</id>
+                        <!-- Runs in generate-sources, AFTER openapi-generator (declared first). -->
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${generated.dir}/src/main/java</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

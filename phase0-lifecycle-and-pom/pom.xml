@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  PHASE 0 - POM ANATOMY
+  ============================================================================
+  A pom.xml ("Project Object Model") is the single file that tells Maven
+  everything about your project: who it is, what it depends on, and how to build it.
+
+  Read every comment below - this is the most important file in the whole path.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <!-- The POM format version. For Maven 3 and 4 this is ALWAYS 4.0.0. Never changes. -->
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      THE "GAV" COORDINATES - groupId : artifactId : version
+      Together these three uniquely identify your project's output in any Maven repository.
+      Think of it like a postal address for your jar.
+    -->
+    <groupId>com.example</groupId>        <!-- who owns it (reverse-domain convention) -->
+    <artifactId>phase0-lifecycle-and-pom</artifactId> <!-- the project's own name -->
+    <version>1.0.0</version>              <!-- which release. -SNAPSHOT means "in development" -->
+
+    <!--
+      PACKAGING - what kind of artifact this project produces.
+        jar  = a normal Java library/app (the default if you omit this tag)
+        pom  = produces no code; it only groups modules or shares config (you'll see this in Phase 3)
+        war  = a web archive
+    -->
+    <packaging>jar</packaging>
+
+    <!--
+      PROPERTIES - reusable variables. Reference them elsewhere with ${name}.
+      Putting versions here (instead of hard-coding) is a core best practice:
+      one place to change, no drift.
+    -->
+    <properties>
+        <!-- These two tell the Java compiler which language level to use.
+             "release 21" = compile against Java 21. -->
+        <maven.compiler.release>21</maven.compiler.release>
+        <!-- Avoids a build warning by fixing the encoding of your source files. -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!--
+      No <dependencies> yet - this project needs nothing external.
+      No <build><plugins> yet - we rely entirely on Maven's DEFAULT plugin bindings.
+      That is the whole point of Phase 0: see what Maven does with an (almost) empty pom.
+    -->
+</project>
+

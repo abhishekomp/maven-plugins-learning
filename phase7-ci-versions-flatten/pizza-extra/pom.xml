@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.example</groupId>
+        <artifactId>phase7-parent</artifactId>
+        <version>${revision}${changelist}</version>
+    </parent>
+
+    <artifactId>pizza-extra</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <!--
+          Depends on the sibling module using ${project.version}, which itself resolves to
+          ${revision}${changelist}. So a single -Drevision=... re-versions EVERYTHING
+          consistently, including inter-module dependencies.
+        -->
+        <dependency>
+            <groupId>com.example</groupId>
+            <artifactId>pizza-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+</project>
+

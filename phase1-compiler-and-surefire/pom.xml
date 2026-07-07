@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  PHASE 1 - maven-compiler-plugin + maven-surefire-plugin (UNIT TESTS)
+  ============================================================================
+  New idea: explicitly DECLARE and CONFIGURE the two plugins that Phase 0 used
+  silently, and add a real JUnit 5 unit test that surefire runs.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>phase1-compiler-and-surefire</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!--
+          JUnit 5 ("Jupiter"). scope=test means it is on the classpath ONLY when
+          compiling/running tests - it will NOT be bundled into your production jar.
+          Scopes you will meet: compile (default), test, provided, runtime.
+        -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.3</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+              maven-compiler-plugin
+              =====================
+              Compiles src/main/java and src/test/java. Phase 0 used this automatically;
+              here we declare it explicitly so we control its VERSION and config.
+              (Pinning plugin versions is a best practice - it makes builds reproducible.)
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <!-- We already set the Java level via the <maven.compiler.release> property above.
+                     You could instead configure it here with <configuration><release>21</release>. -->
+            </plugin>
+
+            <!--
+              maven-surefire-plugin
+              =====================
+              Runs UNIT tests during the `test` phase. By convention it picks up classes
+              named *Test, Test*, or *Tests under src/test/java.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <!-- Print full stack traces when a test fails - very helpful while learning. -->
+                    <trimStackTrace>false</trimStackTrace>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+
